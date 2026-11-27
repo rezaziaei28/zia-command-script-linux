@@ -13,6 +13,9 @@ usage() {
     echo "  zia remove <name>            # delete a project"
     echo "  zia list                     # show all projects"
     echo "  zia pwd <name>               # show project path"
+    echo "  zia run <name> <editor>      # open project in editor"
+    echo ""
+    echo "editors: cursor, code"
 }
 
 # get project path by name
@@ -89,6 +92,38 @@ case "$1" in
         fi
 
         echo "$path"
+        ;;
+    run)
+        # zia run <name> <editor>
+        if [ -z "$2" ] || [ -z "$3" ]; then
+            echo "error: usage: zia run <name> <editor>"
+            exit 1
+        fi
+
+        name="$2"
+        editor="$3"
+        path=$(get_path "$name")
+
+        if [ -z "$path" ]; then
+            echo "error: '$name' not found"
+            exit 1
+        fi
+
+        if [ ! -d "$path" ]; then
+            echo "error: '$path' is gone"
+            exit 1
+        fi
+
+        case "$editor" in
+            cursor) cursor -n "$path" ;;
+            code)   code -n "$path" ;;
+            *)
+                echo "error: unknown editor '$editor'"
+                exit 1
+                ;;
+        esac
+
+        echo "opened '$name' in $editor"
         ;;
     *)
         usage
