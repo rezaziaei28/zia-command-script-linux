@@ -10,6 +10,7 @@ touch "$PROJECTS_FILE"
 usage() {
     echo "usage:"
     echo "  zia add <name> <path>        # save a project"
+    echo "  zia remove <name>            # delete a project"
 }
 
 case "$1" in
@@ -35,6 +36,25 @@ case "$1" in
         echo "$name|$path" >> "$PROJECTS_FILE"
         echo "saved '$name' -> $path"
         ;;  
+
+    remove)
+        # zia remove <name>
+        if [ -z "$2" ]; then
+            echo "error: usage: zia remove <name>"
+            exit 1
+        fi
+
+        name="$2"
+
+        if ! grep -q "^$name|" "$PROJECTS_FILE"; then
+            echo "error: '$name' not found"
+            exit 1
+        fi
+
+        grep -v "^$name|" "$PROJECTS_FILE" > "$PROJECTS_FILE.tmp"
+        mv "$PROJECTS_FILE.tmp" "$PROJECTS_FILE"
+        echo "removed '$name'"
+        ;;
     *)
         usage
         ;;
