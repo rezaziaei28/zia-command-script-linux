@@ -15,7 +15,7 @@ usage() {
     echo "  zia pwd <name>               # show project path"
     echo "  zia run <name> <editor>      # open project in editor"
     echo ""
-    echo "editors: cursor, code"
+    echo "editors: cursor, code, vim, nano, and... "
 }
 
 # get project path by name
