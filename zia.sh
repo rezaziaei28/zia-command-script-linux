@@ -12,6 +12,12 @@ usage() {
     echo "  zia add <name> <path>        # save a project"
     echo "  zia remove <name>            # delete a project"
     echo "  zia list                     # show all projects"
+    echo "  zia pwd <name>               # show project path"
+}
+
+# get project path by name
+get_path() {
+    grep "^$1|" "$PROJECTS_FILE" | cut -d'|' -f2
 }
 
 case "$1" in
@@ -67,6 +73,22 @@ case "$1" in
         while IFS='|' read -r name path; do
             echo "  $name -> $path"
         done < "$PROJECTS_FILE"
+        ;;
+    pwd)
+        # zia pwd <name>
+        if [ -z "$2" ]; then
+            echo "error: usage: zia pwd <name>"
+            exit 1
+        fi
+
+        path=$(get_path "$2")
+
+        if [ -z "$path" ]; then
+            echo "error: '$2' not found"
+            exit 1
+        fi
+
+        echo "$path"
         ;;
     *)
         usage
