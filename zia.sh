@@ -11,6 +11,7 @@ usage() {
     echo "usage:"
     echo "  zia add <name> <path>        # save a project"
     echo "  zia remove <name>            # delete a project"
+    echo "  zia list                     # show all projects"
 }
 
 case "$1" in
@@ -54,6 +55,18 @@ case "$1" in
         grep -v "^$name|" "$PROJECTS_FILE" > "$PROJECTS_FILE.tmp"
         mv "$PROJECTS_FILE.tmp" "$PROJECTS_FILE"
         echo "removed '$name'"
+        ;;
+    list)
+        # zia list
+        if [ ! -s "$PROJECTS_FILE" ]; then
+            echo "no projects saved"
+            exit 0
+        fi
+
+        echo "saved projects:"
+        while IFS='|' read -r name path; do
+            echo "  $name -> $path"
+        done < "$PROJECTS_FILE"
         ;;
     *)
         usage
