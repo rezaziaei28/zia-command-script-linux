@@ -14,6 +14,7 @@ usage() {
     echo "  zia list                     # show all projects"
     echo "  zia pwd <name>               # show project path"
     echo "  zia run <name> <editor>      # open project in editor"
+    echo "  zia start <name> [path]      # start a basic project"
     echo ""
     echo "editors: cursor, code, vim, nano, and... "
 }
@@ -124,6 +125,53 @@ case "$1" in
         esac
 
         echo "opened '$name' in $editor"
+        ;;
+
+        start)
+        # zia start <name> [path]
+        if [ -z "$2" ]; then
+            echo "error: usage: zia start <name> [path]"
+            exit 1
+        fi
+
+        name="$2"
+
+        # if path given, use it, otherwise current folder
+        if [ -n "$3" ]; then
+            base="$3"
+        else
+            base="."
+        fi
+
+        dir="$base/$name"
+
+        if [ -d "$dir" ]; then
+            echo "error: '$dir' already exists"
+            exit 1
+        fi
+
+        mkdir -p "$dir/css" "$dir/js"
+
+        cat > "$dir/index.html" <<'EOF'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <h1>Hello</h1>
+    <script src="js/script.js"></script>
+</body>
+</html>
+EOF
+
+        touch "$dir/css/style.css"
+        touch "$dir/js/script.js"
+
+        echo "created '$dir' with index.html, css/style.css, js/script.js"
         ;;
     *)
         usage
