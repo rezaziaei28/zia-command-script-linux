@@ -130,7 +130,8 @@ case "$1" in
         start)
         # zia start <name> [path]
         if [ -z "$2" ]; then
-            echo "error: usage: zia start <name> [path]"
+            echo "what do you want to start?"
+            echo "  zia start basic <name> [path]    basic frontend project"
             exit 1
         fi
 
