@@ -1,5 +1,5 @@
 # zia
-A small command line tool for switching between projects and opening them in VS Code or Cursor without going through file menus.
+A personal command line tool I built to make my daily work simpler. It saves my project paths, opens them in my editor with one command, creates basic frontend folders, and plays random songs from my music folder.
 
 ---
 
@@ -7,6 +7,10 @@ A small command line tool for switching between projects and opening them in VS 
 I work on several projects every day and I switch between them a lot. Every time I wanted to open another project in my editor, I had to press Ctrl+O and browse through folders to find it. That was slow and annoying, so I wrote this small script to save project paths once and open them with a short command.
 
 The idea is simple: save a project name and its path, then later just run zia run <name> <editor> and it opens in a new window. No more searching for folders.
+
+Over time I added more things to it. I got tired of creating index.html, style.css, and script.js by hand every time, so I added a start command. And since I listen to music while I work, I added a play command that picks random songs from my music folder.
+
+The idea is simple: one small tool that does the repeated things for me.
 
 ## Features
 Here is what the script can do right now:
@@ -16,6 +20,8 @@ Here is what the script can do right now:
 - List all saved projects
 - Show the saved path of a project
 - Open a project in Cursor or VS Code in a new window
+- Start a basic frontend project (html, css, js) in a folder
+- Play random songs from my music folder with Celluloid
 
 ---
 
@@ -46,6 +52,16 @@ zia run my_project code
 
 # remove a project
 zia remove my_project
+
+# start a basic frontend project
+zia start myapp
+zia start myapp /tmp
+
+# play music
+zia play music
+zia play music -r
+zia play music -rn 4
+zia play music -d "/home/ziaziaei/temp/my music" -n 2
 ```
 
 The list of projects is saved in ~/.zia_projects and each line is name|path.
@@ -58,6 +74,10 @@ The install script makes zia.sh executable and creates a symlink in /usr/local/b
 The script itself is a simple bash file. It reads the project list from ~/.zia_projects and uses realpath to store absolute paths, so relative paths also work when saving.
 
 For editors, it uses cursor -n and code -n. The -n flag opens a new window and loads the given folder directly, which is the whole point of this tool.
+
+The start command creates a folder with index.html, css/style.css, and js/script.js, and links the css and js files inside the html.
+
+The play command reads all audio files from the music folder with find, so any new song I add is picked up automatically. It uses getopts so I can combine flags like -rn 4, and it plays the selected songs with Celluloid.
 
 ---
 
@@ -73,7 +93,10 @@ If I saved the same project name twice with different paths, the old line stayed
 The default cursor and code behavior sometimes reused the last window, which is exactly what I wanted to avoid. I fixed it by passing -n so a new window always opens with the given folder.
 
 ### Current Status
-The script does what I need and I use it every day. I might add more features later, like tab completion for project names or a default editor option, but for now it is stable.
+The script does what I need and I use it every day. I might add more features later, like a django starter or tab completion for project names, but for now it is stable.
+
+### Combining flags in play music
+I wanted to type something like -rn 4 and have it work. Bash getopts handles this, so I used it to read -r, -n, and -d together. I also added a small help output when no flag is given, so I remember the options.
 
 ---
 
