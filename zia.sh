@@ -9,12 +9,13 @@ touch "$PROJECTS_FILE"
 # show help
 usage() {
     echo "usage:"
-    echo "  zia add <name> <path>        # save a project"
-    echo "  zia remove <name>            # delete a project"
-    echo "  zia list                     # show all projects"
-    echo "  zia pwd <name>               # show project path"
-    echo "  zia run <name> <editor>      # open project in editor"
-    echo "  zia start <name> [path]      # start a basic project"
+    echo "  zia add <name> <path>                 # save a project"
+    echo "  zia remove <name>                     # delete a project"
+    echo "  zia list                              # show all projects"
+    echo "  zia pwd <name>                        # show project path"
+    echo "  zia run <name> <editor>               # open project in editor"
+    echo "  zia start <name> [path]               # start a basic project"
+    echo "  zia play music                        # play random songs"
     echo ""
     echo "editors: cursor, code, vim, nano, and... "
 }
@@ -173,6 +174,57 @@ EOF
         touch "$dir/js/script.js"
 
         echo "created '$dir' with index.html, css/style.css, js/script.js"
+        ;;
+
+        play)
+        # zia play music [-r] [-n N] [-d DIR]
+                shift 2
+
+        if [ $# -eq 0 ]; then
+            echo "options:"
+            echo "  -r                       # play random songs"
+            echo "  -n <number>              # how many songs to play"
+            echo "  -d <dir>                 # music folder (default: ~/temp/my music)"
+            exit 0
+        fi
+
+        shift 2
+
+        random_mode=false
+        number=1
+        music_dir="$HOME/temp/my music"
+
+        while getopts "rn:d:" opt; do
+            case "$opt" in
+                r) random_mode=true ;;
+                n) number="$OPTARG" ;;
+                d) music_dir="$OPTARG" ;;
+                *)
+                    echo "error: unknown option"
+                    exit 1
+                    ;;
+            esac
+        done
+
+        if [ ! -d "$music_dir" ]; then
+            echo "error: '$music_dir' is not a folder"
+            exit 1
+        fi
+
+        mapfile -t all_songs < <(find "$music_dir" -maxdepth 1 -type f \( -iname "*.mp3" -o -iname "*.mp4" -o -iname "*.m4a" -o -iname "*.flac" \) | sort)
+
+        if [ ${#all_songs[@]} -eq 0 ]; then
+            echo "error: no songs found in '$music_dir'"
+            exit 1
+        fi
+
+        if [ "$random_mode" = true ]; then
+            selected=$(printf "%s\n" "${all_songs[@]}" | shuf -n "$number")
+        else
+            selected=$(printf "%s\n" "${all_songs[@]}" | head -n "$number")
+        fi
+
+        celluloid $selected
         ;;
     *)
         usage
