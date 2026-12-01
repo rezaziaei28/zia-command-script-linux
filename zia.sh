@@ -223,7 +223,7 @@ EOF
         fi
 
         while IFS= read -r song; do
-            celluloid "$song"
+            mpv --no-video "$song"
         done <<< "$selected"
         ;;
     *)
