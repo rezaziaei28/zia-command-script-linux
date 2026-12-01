@@ -188,8 +188,6 @@ EOF
             exit 0
         fi
 
-        shift 2
-
         random_mode=false
         number=1
         music_dir="$HOME/temp/my music"
@@ -224,7 +222,9 @@ EOF
             selected=$(printf "%s\n" "${all_songs[@]}" | head -n "$number")
         fi
 
-        celluloid $selected
+        while IFS= read -r song; do
+            celluloid "$song"
+        done <<< "$selected"
         ;;
     *)
         usage
