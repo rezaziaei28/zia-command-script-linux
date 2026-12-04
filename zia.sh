@@ -119,6 +119,8 @@ case "$1" in
         case "$editor" in
             cursor) cursor -n "$path" ;;
             code)   code -n "$path" ;;
+            vim)    vim "$path" ;;
+            nano)   nano "$path" ;;
             *)
                 echo "error: unknown editor '$editor'"
                 exit 1
