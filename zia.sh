@@ -16,6 +16,7 @@ usage() {
     echo "  zia run <name> <editor>               # open project in editor"
     echo "  zia start <name> [path]               # start a basic project"
     echo "  zia play music                        # play random songs"
+    echo "  zia open github                       # open my github page"
     echo ""
     echo "editors: cursor, code, vim, nano, and... "
 }
@@ -233,7 +234,18 @@ EOF
             mpv --no-video "$song"
         done <<< "$selected"
         ;;
-    *)
+        
+	open)
+        # zia open github
+        if [ "$2" != "github" ]; then
+            echo "error: usage: zia open github"
+            exit 1
+        fi
+
+        google-chrome "https://github.com/rezaziaei28" &
+        echo "opened github page in chrome"
+        ;;    
+      *)
         usage
         ;;
 esac
