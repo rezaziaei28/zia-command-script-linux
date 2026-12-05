@@ -185,21 +185,24 @@ EOF
         if [ $# -eq 0 ]; then
             echo "options:"
             echo "  -r                       # play random songs"
+	    echo "  -a                       # play all songs"
             echo "  -n <number>              # how many songs to play"
             echo "  -d <dir>                 # music folder (default: ~/temp/my music)"
             exit 0
         fi
 
         random_mode=false
+	play_all=false
         number=1
         music_dir="$HOME/temp/my music"
 
-        while getopts "rn:d:" opt; do
+        while getopts "arn:d:" opt; do
             case "$opt" in
                 r) random_mode=true ;;
                 n) number="$OPTARG" ;;
                 d) music_dir="$OPTARG" ;;
-                *)
+                a) play_all=true ;;
+		*)
                     echo "error: unknown option"
                     exit 1
                     ;;
@@ -218,7 +221,9 @@ EOF
             exit 1
         fi
 
-        if [ "$random_mode" = true ]; then
+	if [ "$play_all" = true ]; then
+            selected=$(printf "%s\n" "${all_songs[@]}")
+        elif [ "$random_mode" = true ]; then
             selected=$(printf "%s\n" "${all_songs[@]}" | shuf -n "$number")
         else
             selected=$(printf "%s\n" "${all_songs[@]}" | head -n "$number")
