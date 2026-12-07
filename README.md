@@ -1,5 +1,5 @@
 # zia
-A personal command line tool I built to make my daily work simpler. It saves my project paths, opens them in my editor with one command, creates basic frontend folders, and plays random songs from my music folder.
+A personal command line tool I built to make my daily work simpler. It saves my project paths, opens them in my editor with one command, creates basic frontend folders, and plays random songs from my music folder, and opens my github page.
 
 ---
 
@@ -21,7 +21,8 @@ Here is what the script can do right now:
 - Show the saved path of a project
 - Open a project in Cursor or VS Code in a new window
 - Start a basic frontend project (html, css, js) in a folder
-- Play random songs from my music folder with Celluloid
+- Play songs from my music folder with mpv
+- Open my github page in chrome
 
 ---
 
@@ -62,6 +63,9 @@ zia play music
 zia play music -r
 zia play music -rn 4
 zia play music -d "/home/ziaziaei/temp/my music" -n 2
+
+# open my github page
+zia open github
 ```
 
 The list of projects is saved in ~/.zia_projects and each line is name|path.
@@ -79,6 +83,7 @@ The start command creates a folder with index.html, css/style.css, and js/script
 
 The play command reads all audio files from the music folder with find, so any new song I add is picked up automatically. It uses getopts so I can combine flags like -rn 4, and it plays the selected songs with Celluloid.
 
+The open command just launches chrome with my github url, so I can check my profile without typing the address.
 ---
 
 ## Challenges I Faced
@@ -93,7 +98,7 @@ If I saved the same project name twice with different paths, the old line stayed
 The default cursor and code behavior sometimes reused the last window, which is exactly what I wanted to avoid. I fixed it by passing -n so a new window always opens with the given folder.
 
 ### Current Status
-The script does what I need and I use it every day. I might add more features later, like a django starter or tab completion for project names, but for now it is stable.
+The script does what I need and I use it every day. I might add more features later, like a django starter or a find command to search inside my projects, but for now it is stable.
 
 ### Combining flags in play music
 I wanted to type something like -rn 4 and have it work. Bash getopts handles this, so I used it to read -r, -n, and -d together. I also added a small help output when no flag is given, so I remember the options.
