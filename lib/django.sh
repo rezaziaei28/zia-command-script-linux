@@ -37,5 +37,40 @@ EOF
 	# create requirements.txt
     touch requirements.txt
 
-    echo "created '$dir' with venv, Dockerfile, requirements.txt"
+    cat > docker-compose.yml <<'EOF'
+services:
+  db:
+    image: postgres:16
+    container_name: ${name}_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=mydb
+      - POSTGRES_USER=myuser
+      - POSTGRES_PASSWORD=mypassword
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ${name}_backend
+    volumes:
+      - ./core:/app
+    ports:
+      - "8000:8000"
+    command: python3 manage.py runserver 0.0.0.0:8000
+    environment:
+      - SECRET_KEY=test
+      - DEBUG=True
+      - POSTGRES_DB=mydb
+      - POSTGRES_USER=myuser
+      - POSTGRES_PASSWORD=mypassword
+      - POSTGRES_HOST=db
+
+volumes:
+  postgres_data:
+EOF
+
+    echo "created '$dir' with venv, Dockerfile, docker-compose.yml, requirements.txt"
 }
+
