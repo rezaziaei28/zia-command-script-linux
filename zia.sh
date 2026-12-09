@@ -26,6 +26,9 @@ get_path() {
     grep "^$1|" "$PROJECTS_FILE" | cut -d'|' -f2
 }
 
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+source "$SCRIPT_DIR/lib/django.sh"
+
 case "$1" in
     add)
         # zia add <name> <path>
@@ -131,19 +134,26 @@ case "$1" in
         echo "opened '$name' in $editor"
         ;;
 
-        start)
-        # zia start <name> [path]
+    start)
+        # zia start <type> <subtype> <name> [path]
         if [ -z "$2" ]; then
             echo "what do you want to start?"
-            echo "  zia start basic <name> [path]    basic frontend project"
+            echo "  zia start basic frontend <name> [path]     # basic frontend project"
+            echo "  zia start basic django <name> [path]       # basic django project"
             exit 1
         fi
 
-        name="$2"
+        type="$2"
+        subtype="$3"
+        name="$4"
 
-        # if path given, use it, otherwise current folder
-        if [ -n "$3" ]; then
-            base="$3"
+        if [ -z "$name" ]; then
+            echo "error: usage: zia start <type> <subtype> <name> [path]"
+            exit 1
+        fi
+
+        if [ -n "$5" ]; then
+            base="$5"
         else
             base="."
         fi
@@ -155,9 +165,11 @@ case "$1" in
             exit 1
         fi
 
-        mkdir -p "$dir/css" "$dir/js"
+        case "$type-$subtype" in
+        basic-frontend)
+            mkdir -p "$dir/css" "$dir/js"
 
-        cat > "$dir/index.html" <<'EOF'
+            cat > "$dir/index.html" <<'EOF'
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -173,13 +185,23 @@ case "$1" in
 </html>
 EOF
 
-        touch "$dir/css/style.css"
-        touch "$dir/js/script.js"
+            touch "$dir/css/style.css"
+            touch "$dir/js/script.js"
 
-        echo "created '$dir' with index.html, css/style.css, js/script.js"
+            echo "created '$dir' with index.html, css/style.css, js/script.js"
+            ;;
+        basic-django)
+            create_django "$name" "$base"
+            ;;
+        *)
+            echo "error: unknown type '$type $subtype'"
+            echo "try: basic frontend, basic django"
+            exit 1
+            ;;
+        esac
         ;;
 
-        play)
+    play)
         # zia play music [-r] [-n N] [-d DIR]
                 shift 2
 
@@ -193,7 +215,7 @@ EOF
         fi
 
         random_mode=false
-	play_all=false
+	    play_all=false
         number=1
         music_dir="$HOME/temp/my music"
 
@@ -222,18 +244,18 @@ EOF
             exit 1
         fi
 
-	if [ "$play_all" = true ]; then
-            selected=$(printf "%s\n" "${all_songs[@]}")
-        elif [ "$random_mode" = true ]; then
-            selected=$(printf "%s\n" "${all_songs[@]}" | shuf -n "$number")
-        else
-            selected=$(printf "%s\n" "${all_songs[@]}" | head -n "$number")
-        fi
+        if [ "$play_all" = true ]; then
+                selected=$(printf "%s\n" "${all_songs[@]}")
+            elif [ "$random_mode" = true ]; then
+                selected=$(printf "%s\n" "${all_songs[@]}" | shuf -n "$number")
+            else
+                selected=$(printf "%s\n" "${all_songs[@]}" | head -n "$number")
+            fi
 
-        while IFS= read -r song; do
-            mpv --no-video "$song"
-        done <<< "$selected"
-        ;;
+            while IFS= read -r song; do
+                mpv --no-video "$song"
+            done <<< "$selected"
+            ;;
         
 	open)
         # zia open github
@@ -245,7 +267,7 @@ EOF
         google-chrome "https://github.com/rezaziaei28" &
         echo "opened github page in chrome"
         ;;    
-      *)
+    *)
         usage
         ;;
 esac
