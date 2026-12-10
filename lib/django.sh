@@ -35,7 +35,11 @@ EXPOSE 8000
 CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
 EOF
 	# create requirements.txt
-    touch requirements.txt
+        cat > requirements.txt <<'EOF'
+Django>5.2,<5.3
+psycopg2-binary
+python-decouple
+EOF
 
     cat > docker-compose.yml <<'EOF'
 services:
