@@ -71,6 +71,19 @@ volumes:
   postgres_data:
 EOF
 
+        cat > .gitignore <<'EOF'
+venv/
+__pycache__/
+*.pyc
+db.sqlite3
+.env
+media/
+staticfiles/
+EOF
+
+    git init -q
+    git branch -M main
+
     echo "created '$dir' with venv, Dockerfile, docker-compose.yml, requirements.txt"
 }
 
