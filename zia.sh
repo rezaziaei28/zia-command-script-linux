@@ -202,60 +202,106 @@ EOF
         ;;
 
     play)
-        # zia play music [-r] [-n N] [-d DIR]
-                shift 2
+        # zia play music add -f <name> <path>   # save favorite
+        # zia play music [-f] [-r] [-a] [-n N] [-d DIR]   # play
+        shift 2
+
+        music_dir="$HOME/temp/my music"
+        MUSIC_FILE="$HOME/.zia_music"
+
+        # subcommand: add -f <name> <path>
+        if [ "$1" = "add" ]; then
+            shift
+            if [ "$1" != "-f" ]; then
+                echo "error: usage: zia play music add -f <name> <path>"
+                exit 1
+            fi
+            shift
+            if [ -z "$1" ] || [ -z "$2" ]; then
+                echo "error: usage: zia play music add -f <name> <path>"
+                exit 1
+            fi
+
+            fav_name="$1"
+            fav_path=$(realpath "$2" 2>/dev/null)
+
+            if [ -z "$fav_path" ] || [ ! -e "$fav_path" ]; then
+                echo "error: '$2' does not exist"
+                exit 1
+            fi
+
+            touch "$MUSIC_FILE"
+            grep -v "^$fav_name|" "$MUSIC_FILE" > "$MUSIC_FILE.tmp"
+            mv "$MUSIC_FILE.tmp" "$MUSIC_FILE"
+            echo "$fav_name|$fav_path" >> "$MUSIC_FILE"
+
+            echo "saved favorite '$fav_name' -> $fav_path"
+            exit 0
+        fi
 
         if [ $# -eq 0 ]; then
             echo "options:"
             echo "  -r                       # play random songs"
-	    echo "  -a                       # play all songs"
+            echo "  -a                       # play all songs"
+            echo "  -f                       # play favorites"
             echo "  -n <number>              # how many songs to play"
             echo "  -d <dir>                 # music folder (default: ~/temp/my music)"
+            echo ""
+            echo "subcommand:"
+            echo "  add -f <name> <path>     # save a favorite"
             exit 0
         fi
 
         random_mode=false
-	    play_all=false
+        play_all=false
+        favorite_mode=false
         number=1
-        music_dir="$HOME/temp/my music"
 
-        while getopts "arn:d:" opt; do
+        while getopts "arfn:d:" opt; do
             case "$opt" in
                 r) random_mode=true ;;
+                a) play_all=true ;;
+                f) favorite_mode=true ;;
                 n) number="$OPTARG" ;;
                 d) music_dir="$OPTARG" ;;
-                a) play_all=true ;;
-		*)
+                *)
                     echo "error: unknown option"
                     exit 1
                     ;;
             esac
         done
 
-        if [ ! -d "$music_dir" ]; then
-            echo "error: '$music_dir' is not a folder"
-            exit 1
+        if [ "$favorite_mode" = true ]; then
+            if [ ! -s "$MUSIC_FILE" ]; then
+                echo "error: no favorites saved"
+                exit 1
+            fi
+            mapfile -t all_songs < <(cut -d'|' -f2 "$MUSIC_FILE")
+        else
+            if [ ! -d "$music_dir" ]; then
+                echo "error: '$music_dir' is not a folder"
+                exit 1
+            fi
+            mapfile -t all_songs < <(find "$music_dir" -maxdepth 1 -type f \( -iname "*.mp3" -o -iname "*.mp4" -o -iname "*.m4a" -o -iname "*.flac" \) | sort)
         fi
 
-        mapfile -t all_songs < <(find "$music_dir" -maxdepth 1 -type f \( -iname "*.mp3" -o -iname "*.mp4" -o -iname "*.m4a" -o -iname "*.flac" \) | sort)
-
         if [ ${#all_songs[@]} -eq 0 ]; then
-            echo "error: no songs found in '$music_dir'"
+            echo "error: no songs found"
             exit 1
         fi
 
         if [ "$play_all" = true ]; then
-                selected=$(printf "%s\n" "${all_songs[@]}")
-            elif [ "$random_mode" = true ]; then
-                selected=$(printf "%s\n" "${all_songs[@]}" | shuf -n "$number")
-            else
-                selected=$(printf "%s\n" "${all_songs[@]}" | head -n "$number")
-            fi
+            selected=$(printf "%s\n" "${all_songs[@]}")
+        elif [ "$random_mode" = true ]; then
+            selected=$(printf "%s\n" "${all_songs[@]}" | shuf -n "$number")
+        else
+            selected=$(printf "%s\n" "${all_songs[@]}" | head -n "$number")
+        fi
 
-            while IFS= read -r song; do
-                mpv --no-video "$song"
-            done <<< "$selected"
-            ;;
+        while IFS= read -r song; do
+            mpv --no-video "$song"
+        done <<< "$selected"
+        ;;
         
 	open)
         # zia open github
