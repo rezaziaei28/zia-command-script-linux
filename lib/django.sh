@@ -15,8 +15,11 @@ create_django() {
     cd "$dir" || return 1
 
     python3 -m venv venv
-
-
+    
+    source venv/bin/activate
+    
+    pip install pillow
+        
         cat > Dockerfile <<'EOF'
 FROM python:3.12-slim
 
