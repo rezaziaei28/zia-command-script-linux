@@ -295,10 +295,16 @@ EOF
         elif [ "$random_mode" = true ]; then
             selected=$(printf "%s\n" "${all_songs[@]}" | shuf -n "$number")
         else
-            selected=$(printf "%s\n" "${all_songs[@]}" | head -n "$number")
+            # pick first song, repeat it `number` times
+            first_song="${all_songs[0]}"
+            selected=""
+            for ((i=0; i<number; i++)); do
+                selected+="$first_song"$'\n'
+            done
         fi
 
         while IFS= read -r song; do
+            [ -z "$song" ] && continue
             mpv --no-video "$song"
         done <<< "$selected"
         ;;
